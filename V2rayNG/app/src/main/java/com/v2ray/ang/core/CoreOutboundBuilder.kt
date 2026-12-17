@@ -556,6 +556,11 @@ object CoreOutboundBuilder {
         return sni
     }
 
+    private fun isIpAddressLiteral(server: String?): Boolean {
+        if (server.isNullOrBlank()) return false
+        return server.matches(Regex("^\\d{1,3}(\\.\\d{1,3}){3}$")) || server.contains(":")
+    }
+
     /**
      * Configures TLS or REALITY security settings for an outbound connection.
      *
@@ -567,7 +572,9 @@ object CoreOutboundBuilder {
      */
     fun populateTlsSettings(streamSettings: OutboundBean.StreamSettingsBean, profileItem: ProfileItem, sniExt: String?) {
         val streamSecurity = profileItem.security.orEmpty()
-        val allowInsecure = profileItem.insecure == true && profileItem.pinnedCA256.isNullOrBlank()
+        val hasLegacyPin = !profileItem.pinnedCA256.isNullOrBlank()
+        val pinnedCa = if (isIpAddressLiteral(profileItem.server)) null else profileItem.pinnedCA256.nullIfBlank()
+        val allowInsecure = profileItem.insecure == true && !hasLegacyPin
         val sni = if (profileItem.sni.isNullOrEmpty()) {
             when {
                 sniExt.isNotNullEmpty() && Utils.isDomainName(sniExt) -> sniExt
@@ -587,7 +594,7 @@ object CoreOutboundBuilder {
             alpn = profileItem.alpn?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.takeIf { !it.isNullOrEmpty() },
             echConfigList = profileItem.echConfigList.nullIfBlank(),
             verifyPeerCertByName = profileItem.verifyPeerCertByName.nullIfBlank(),
-            pinnedPeerCertSha256 = profileItem.pinnedCA256.nullIfBlank(),
+            pinnedPeerCertSha256 = pinnedCa,
             publicKey = profileItem.publicKey.nullIfBlank(),
             shortId = profileItem.shortId.nullIfBlank(),
             spiderX = profileItem.spiderX.nullIfBlank(),
