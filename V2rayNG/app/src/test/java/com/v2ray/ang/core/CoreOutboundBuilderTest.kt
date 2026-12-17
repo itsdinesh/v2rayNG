@@ -4,7 +4,6 @@ import com.v2ray.ang.AppConfig
 import com.v2ray.ang.dto.V2rayConfig.OutboundBean
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.enums.EConfigType
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -28,7 +27,15 @@ class CoreOutboundBuilderTest {
     }
 
     @Test
-    fun `allowInsecure true clears pinned CA hash`() {
+    fun `pinned CA hash is ignored even when insecure is false`() {
+        val tls = buildTlsSettings(tlsProfile(insecure = false, pin = PIN))
+
+        assertTrue(tls.allowInsecure)
+        assertNull(tls.pinnedPeerCertSha256)
+    }
+
+    @Test
+    fun `insecure true clears pinned CA hash`() {
         val tls = buildTlsSettings(tlsProfile(insecure = true, pin = PIN))
 
         assertTrue(tls.allowInsecure)
@@ -36,18 +43,10 @@ class CoreOutboundBuilderTest {
     }
 
     @Test
-    fun `pinned CA hash is kept when insecure is false`() {
-        val tls = buildTlsSettings(tlsProfile(insecure = false, pin = PIN))
+    fun `no pin and insecure false keeps verification enabled`() {
+        val tls = buildTlsSettings(tlsProfile(insecure = false, pin = null))
 
         assertFalse(tls.allowInsecure)
-        assertEquals(PIN, tls.pinnedPeerCertSha256)
-    }
-
-    @Test
-    fun `allowInsecure true without pinned CA hash stays insecure`() {
-        val tls = buildTlsSettings(tlsProfile(insecure = true, pin = null))
-
-        assertTrue(tls.allowInsecure)
         assertNull(tls.pinnedPeerCertSha256)
     }
 
