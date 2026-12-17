@@ -573,7 +573,7 @@ object CoreOutboundBuilder {
     fun populateTlsSettings(streamSettings: OutboundBean.StreamSettingsBean, profileItem: ProfileItem, sniExt: String?) {
         val streamSecurity = profileItem.security.orEmpty()
         val hasLegacyPin = !profileItem.pinnedCA256.isNullOrBlank()
-        val pinnedCa = if (isIpAddressLiteral(profileItem.server)) null else profileItem.pinnedCA256.nullIfBlank()
+        val pinnedCa = if (isIpAddressLiteral(getServerAddress(profileItem))) null else profileItem.pinnedCA256.nullIfBlank()
         val allowInsecure = profileItem.insecure == true && !hasLegacyPin
         val sni = if (profileItem.sni.isNullOrEmpty()) {
             when {
