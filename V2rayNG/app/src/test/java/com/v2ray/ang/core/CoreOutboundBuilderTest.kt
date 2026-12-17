@@ -4,6 +4,7 @@ import com.v2ray.ang.AppConfig
 import com.v2ray.ang.dto.V2rayConfig.OutboundBean
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.enums.EConfigType
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -27,19 +28,19 @@ class CoreOutboundBuilderTest {
     }
 
     @Test
-    fun `pinned CA hash is dropped when insecure is false`() {
+    fun `pinned CA hash is preserved when insecure is false`() {
         val tls = buildTlsSettings(tlsProfile(insecure = false, pin = PIN))
 
         assertFalse(tls.allowInsecure)
-        assertNull(tls.pinnedPeerCertSha256)
+        assertEquals(PIN, tls.pinnedPeerCertSha256)
     }
 
     @Test
-    fun `pinned CA hash is dropped when insecure is true`() {
+    fun `pinned CA hash is preserved when insecure is true`() {
         val tls = buildTlsSettings(tlsProfile(insecure = true, pin = PIN))
 
         assertFalse(tls.allowInsecure)
-        assertNull(tls.pinnedPeerCertSha256)
+        assertEquals(PIN, tls.pinnedPeerCertSha256)
     }
 
     @Test
