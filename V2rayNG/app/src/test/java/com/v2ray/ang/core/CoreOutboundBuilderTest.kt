@@ -27,23 +27,31 @@ class CoreOutboundBuilderTest {
     }
 
     @Test
-    fun `pinned CA hash is ignored even when insecure is false`() {
+    fun `pinned CA hash is dropped when insecure is false`() {
         val tls = buildTlsSettings(tlsProfile(insecure = false, pin = PIN))
 
-        assertTrue(tls.allowInsecure)
+        assertFalse(tls.allowInsecure)
         assertNull(tls.pinnedPeerCertSha256)
     }
 
     @Test
-    fun `insecure true clears pinned CA hash`() {
+    fun `pinned CA hash is dropped when insecure is true`() {
         val tls = buildTlsSettings(tlsProfile(insecure = true, pin = PIN))
 
+        assertFalse(tls.allowInsecure)
+        assertNull(tls.pinnedPeerCertSha256)
+    }
+
+    @Test
+    fun `insecure without a pinned CA hash is preserved`() {
+        val tls = buildTlsSettings(tlsProfile(insecure = true, pin = null))
+
         assertTrue(tls.allowInsecure)
         assertNull(tls.pinnedPeerCertSha256)
     }
 
     @Test
-    fun `no pin and insecure false keeps verification enabled`() {
+    fun `verification stays enabled without a pinned CA hash`() {
         val tls = buildTlsSettings(tlsProfile(insecure = false, pin = null))
 
         assertFalse(tls.allowInsecure)

@@ -567,8 +567,7 @@ object CoreOutboundBuilder {
      */
     fun populateTlsSettings(streamSettings: OutboundBean.StreamSettingsBean, profileItem: ProfileItem, sniExt: String?) {
         val streamSecurity = profileItem.security.orEmpty()
-        val hasPinnedCa = !profileItem.pinnedCA256.isNullOrBlank()
-        val allowInsecure = profileItem.insecure == true || hasPinnedCa
+        val allowInsecure = profileItem.insecure == true && profileItem.pinnedCA256.isNullOrBlank()
         val sni = if (profileItem.sni.isNullOrEmpty()) {
             when {
                 sniExt.isNotNullEmpty() && Utils.isDomainName(sniExt) -> sniExt
@@ -588,7 +587,7 @@ object CoreOutboundBuilder {
             alpn = profileItem.alpn?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.takeIf { !it.isNullOrEmpty() },
             echConfigList = profileItem.echConfigList.nullIfBlank(),
             verifyPeerCertByName = profileItem.verifyPeerCertByName.nullIfBlank(),
-            // A pinned CA is deliberately ignored in this fork so existing share links keep working.
+            // The pinned CA from legacy share links is dropped; normal CA verification applies.
             pinnedPeerCertSha256 = null,
             publicKey = profileItem.publicKey.nullIfBlank(),
             shortId = profileItem.shortId.nullIfBlank(),
